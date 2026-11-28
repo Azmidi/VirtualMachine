@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: #111418; color: #e8eaed; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+#login { max-width: 360px; margin: 12vh auto 0; padding: 24px; }
+h1 { margin: 0; font-size: 32px; letter-spacing: .5px; }
+.sub { margin: 4px 0 24px; color: #9aa0a6; }
+label { display: block; margin-bottom: 14px; font-size: 14px; color: #bdc1c6; }
+label input:not([type=checkbox]) { display: block; width: 100%; margin-top: 6px; padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #3c4043; background: #1b1f24; color: inherit; }
+label.check { display: flex; gap: 8px; align-items: center; }
+button, select { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid #3c4043; background: #22272e; color: inherit; cursor: pointer; }
+#connectBtn { width: 100%; padding: 12px; background: #2f6fde; border-color: #2f6fde; font-weight: 600; }
+#connectBtn:disabled { opacity: .6; }
+#loginStatus { min-height: 1.4em; color: #f28b82; }
+.fine { font-size: 12px; color: #80868b; }
+#viewer { position: fixed; inset: 0; display: flex; flex-direction: column; }
+#bar { display: flex; gap: 6px; align-items: center; padding: 6px; background: #1b1f24; overflow-x: auto; white-space: nowrap; flex: none; }
+#bar button, #bar select { padding: 6px 10px; font-size: 14px; }
+#hostName { font-weight: 600; margin: 0 6px; }
+#stats { margin-left: auto; font-size: 12px; color: #80868b; padding-right: 6px; }
+.danger { border-color: #8c3a35 !important; }
+#stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+#screen { max-width: 100%; max-height: 100%; background: #000; outline: none; cursor: default; touch-action: none; image-rendering: auto; }
+#kbInput { position: fixed; left: -1000px; bottom: 0; width: 10px; height: 10px; opacity: 0; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #303134; padding: 10px 16px; border-radius: 8px; max-width: 90vw; }
+#privBtn.active { background: #8c3a35; border-color: #c15a52; }

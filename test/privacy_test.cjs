@@ -1,0 +1,34 @@
+const { chromium } = require("playwright");
+(async () => {
+  const [url, id, pw] = process.argv.slice(2);
+  const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+  const page = await browser.newPage({ viewport: { width: 1000, height: 650 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto(url);
+  await page.fill("#agentId", id);
+  await page.fill("#password", pw);
+  await page.check("#remember");
+  await page.click("#connectBtn");
+  await page.waitForSelector("#viewer:not([hidden])", { timeout: 15000 });
+  await page.waitForFunction(() => document.getElementById("screen").width > 0);
+  console.log("button start:", await page.textContent("#privBtn"));
+  await page.click("#privBtn");
+  await page.waitForFunction(() => document.getElementById("privBtn").textContent.includes("ON"), null, { timeout: 5000 });
+  console.log("after toggle on:", await page.textContent("#privBtn"), "active=", await page.locator("#privBtn.active").count());
+  await page.click("#privBtn");
+  await page.waitForFunction(() => document.getElementById("privBtn").textContent.includes("off"), null, { timeout: 5000 });
+  console.log("after toggle off:", await page.textContent("#privBtn"));
+  // Toggle on again, then disconnect: a fresh connect should show it off.
+  await page.click("#privBtn");
+  await page.waitForFunction(() => document.getElementById("privBtn").textContent.includes("ON"));
+  await page.click("#discBtn");
+  await page.waitForSelector("#login:not([hidden])");
+  await page.click("#connectBtn");
+  await page.waitForSelector("#viewer:not([hidden])", { timeout: 15000 });
+  await page.waitForTimeout(400);
+  console.log("on reconnect:", await page.textContent("#privBtn"));
+  console.log("errors:", JSON.stringify(errors));
+  await browser.close();
+})().catch((e) => { console.error(e.message); process.exit(1); });

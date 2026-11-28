@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mirror</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="login">
+  <h1>Mirror</h1>
+  <p class="sub">Connect to your laptop</p>
+  <form id="loginForm" autocomplete="on">
+    <label>Laptop ID <input id="agentId" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false"></label>
+    <label>Password <input id="password" name="password" type="password" autocomplete="current-password" required autocapitalize="none" spellcheck="false"></label>
+    <label class="check"><input id="remember" type="checkbox"> Remember on this device</label>
+    <button id="connectBtn" type="submit">Connect</button>
+  </form>
+  <p id="loginStatus" role="status"></p>
+  <p class="fine">End-to-end encrypted. The relay server never sees your password or screen.</p>
+</main>
+
+<section id="viewer" hidden>
+  <div id="bar">
+    <span id="hostName"></span>
+    <button id="kbBtn" title="Show keyboard">⌨</button>
+    <button data-key="win" title="Windows key">Win</button>
+    <button data-key="esc">Esc</button>
+    <button data-key="tab">Tab</button>
+    <button data-key="alttab">Alt+Tab</button>
+    <button data-key="taskmgr" title="Ctrl+Shift+Esc (Ctrl+Alt+Del cannot be sent remotely)">Task Mgr</button>
+    <button id="privBtn" title="Black out the laptop's own screen (you still see it)">Blackout: off</button>
+    <select id="quality" title="Picture quality">
+      <option value="low">Low data</option>
+      <option value="med" selected>Balanced</option>
+      <option value="high">Sharp</option>
+    </select>
+    <button id="fsBtn" title="Full screen">⛶</button>
+    <button id="discBtn" class="danger">Disconnect</button>
+    <span id="stats"></span>
+  </div>
+  <div id="stage"><canvas id="screen" tabindex="0"></canvas></div>
+  <textarea id="kbInput" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Type on laptop"></textarea>
+  <div id="toast" hidden></div>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>

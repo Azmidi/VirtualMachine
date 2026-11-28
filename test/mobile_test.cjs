@@ -1,0 +1,31 @@
+const { chromium, devices } = require("playwright");
+(async () => {
+  const [url, id, pw, out] = process.argv.slice(2);
+  const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+  const ctx = await browser.newContext({ ...devices["Pixel 7"] });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url);
+  await page.fill("#agentId", id);
+  await page.fill("#password", pw);
+  await page.check("#remember");
+  await page.click("#connectBtn");
+  await page.waitForSelector("#viewer:not([hidden])", { timeout: 15000 }).catch(async (e) => { console.log("status:", await page.textContent("#loginStatus")); throw e; });
+  await page.waitForTimeout(1200);
+  const box = await page.locator("#screen").boundingBox();
+  await page.touchscreen.tap(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await page.click("#kbBtn");
+  await page.keyboard.insertText("ok");
+  await page.waitForTimeout(500);
+  console.log("quality:", await page.inputValue("#quality"));
+  await page.screenshot({ path: out });
+  await page.click("#discBtn");
+  await page.waitForSelector("#login:not([hidden])");
+  // Reconnect using the remembered key (no password typed).
+  await page.click("#connectBtn");
+  await page.waitForSelector("#viewer:not([hidden])", { timeout: 15000 });
+  console.log("reconnected with remembered key");
+  console.log("errors:", JSON.stringify(errors));
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

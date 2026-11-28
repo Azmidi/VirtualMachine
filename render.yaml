@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: mirror-relay
+    runtime: docker
+    plan: starter        # always-on; the free plan can sleep and make the laptop look offline
+    healthCheckPath: /healthz
+    envVars:
+      - key: RELAY_TOKEN
+        generateValue: true

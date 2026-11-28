@@ -1,0 +1,31 @@
+// node test/browser_test.cjs http://localhost:18080 ID PASSWORD out.png
+const { chromium } = require("playwright");
+(async () => {
+  const [url, id, pw, out] = process.argv.slice(2);
+  const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+  const page = await browser.newPage({ viewport: { width: 1000, height: 650 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto(url);
+  await page.fill("#agentId", id);
+  await page.fill("#password", pw);
+  await page.click("#connectBtn");
+  await page.waitForSelector("#viewer:not([hidden])", { timeout: 15000 });
+  await page.waitForFunction(() => document.getElementById("screen").width > 0, null, { timeout: 10000 });
+  await page.waitForTimeout(1500);
+  const box = await page.locator("#screen").boundingBox();
+  await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.75);
+  await page.keyboard.type("Hi!");
+  await page.keyboard.press("Control+a");
+  await page.mouse.wheel(0, 100);
+  await page.click("[data-key=alttab]");
+  await page.waitForTimeout(800);
+  console.log("stats:", await page.textContent("#stats"));
+  await page.screenshot({ path: out });
+  await page.click("#discBtn");
+  await page.waitForSelector("#login:not([hidden])");
+  console.log("after disconnect:", await page.textContent("#loginStatus"));
+  console.log("errors:", JSON.stringify(errors));
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

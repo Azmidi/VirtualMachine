@@ -2,7 +2,8 @@ services:
   - type: web
     name: mirror-relay
     runtime: docker
-    plan: starter        # always-on; the free plan can sleep and make the laptop look offline
+    plan: free           # free tier; the agent's always-open connection keeps it awake while connected
+                         # (change to "starter" for guaranteed always-on if the laptop ever shows offline)
     healthCheckPath: /healthz
     envVars:
       - key: RELAY_TOKEN

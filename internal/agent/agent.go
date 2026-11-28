@@ -200,6 +200,7 @@ type session struct {
 	maxW    int
 	fps     int
 	force   bool
+	camera  bool
 
 	credits chan struct{}
 	keys    map[uint16]bool
@@ -264,6 +265,7 @@ func (a *Agent) session(ctx context.Context, inbox <-chan []byte, send func([]by
 	}
 	defer s.releaseAll()
 	s.a.Desktop.SetPrivacy(false) // start every session with the screen visible
+	s.a.Desktop.SetCamera(false)  // and the camera off
 
 	sctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -358,6 +360,18 @@ func (s *session) handle(b []byte) bool {
 			log.Printf("privacy mode %v", m.D)
 			s.sendJSON(map[string]any{"t": "priv", "on": m.D, "ok": true})
 		}
+	case "cam":
+		if err := d.SetCamera(m.D); err != nil {
+			log.Printf("camera: %v", err)
+			s.sendJSON(map[string]any{"t": "cam", "on": false, "ok": false, "msg": err.Error()})
+		} else {
+			s.cfgMu.Lock()
+			s.camera = m.D
+			s.force = true
+			s.cfgMu.Unlock()
+			log.Printf("camera %v", m.D)
+			s.sendJSON(map[string]any{"t": "cam", "on": m.D, "ok": true})
+		}
 	case "bye":
 		return false
 	}
@@ -376,8 +390,10 @@ func (s *session) releaseAll() {
 			s.a.Desktop.MouseButton(b, false)
 		}
 	}
-	// Never leave the laptop blacked out after the viewer is gone.
+	// Never leave the laptop blacked out or the camera running after the viewer
+	// is gone.
 	s.a.Desktop.SetPrivacy(false)
+	s.a.Desktop.SetCamera(false)
 	log.Printf("viewer session ended")
 }
 
@@ -389,7 +405,7 @@ func (s *session) stream(ctx context.Context) {
 	buf := new(bytes.Buffer)
 	for ctx.Err() == nil {
 		s.cfgMu.Lock()
-		q, mw, fps, force := s.quality, s.maxW, s.fps, s.force
+		q, mw, fps, force, camera := s.quality, s.maxW, s.fps, s.force, s.camera
 		s.force = false
 		s.cfgMu.Unlock()
 		next := time.Now().Add(time.Second / time.Duration(fps))
@@ -402,7 +418,11 @@ func (s *session) stream(ctx context.Context) {
 		case <-time.After(10 * time.Second):
 			// An ack was probably lost; send anyway so the stream never stalls.
 		}
-		img, err := s.a.Desktop.Capture()
+		capture := s.a.Desktop.Capture
+		if camera {
+			capture = s.a.Desktop.CaptureCamera
+		}
+		img, err := capture()
 		if err != nil {
 			if err.Error() != lastErr {
 				log.Printf("capture: %v", err)

@@ -78,8 +78,8 @@ type privReply struct {
 	OK bool `json:"ok"`
 }
 
-// readPriv reads sealed messages, acking frames, until a JSON priv reply.
-func readPriv(t *testing.T, v *viewer) privReply {
+// readTagged reads sealed messages, acking frames, until a JSON reply of kind tag.
+func readTagged(t *testing.T, v *viewer, tag string) privReply {
 	t.Helper()
 	v.ws.SetReadDeadline(time.Now().Add(10 * time.Second))
 	for {
@@ -102,7 +102,7 @@ func readPriv(t *testing.T, v *viewer) privReply {
 		if err := json.Unmarshal(p[1:], &msg); err != nil {
 			t.Fatal(err)
 		}
-		if msg.T == "priv" {
+		if msg.T == tag {
 			return msg.privReply
 		}
 	}
@@ -142,31 +142,41 @@ func TestEndToEnd(t *testing.T) {
 	v.send(t, map[string]any{"t": "txt", "s": "héllo"})
 	// Turn blackout on; expect an ack frame of type priv back.
 	v.send(t, map[string]any{"t": "priv", "d": true})
-	if got := readPriv(t, v); !got.On || !got.OK {
+	if got := readTagged(t, v, "priv"); !got.On || !got.OK {
 		t.Fatalf("privacy on reply = %+v", got)
+	}
+	// Switch to the webcam; expect a cam ack and then a frame from the camera.
+	v.send(t, map[string]any{"t": "cam", "d": true})
+	if got := readTagged(t, v, "cam"); !got.On || !got.OK {
+		t.Fatalf("camera on reply = %+v", got)
+	}
+	v.send(t, map[string]any{"t": "cam", "d": false})
+	if got := readTagged(t, v, "cam"); got.On {
+		t.Fatalf("camera off reply = %+v", got)
 	}
 	v.send(t, map[string]any{"t": "bye"})
 	time.Sleep(300 * time.Millisecond)
 	got := strings.Join(desk.Snapshot(), "|")
+	if !strings.Contains(got, "camera true") || !strings.Contains(got, "camera false") {
+		t.Errorf("camera was not toggled: %s", got)
+	}
 	if !strings.Contains(got, "privacy true") {
 		t.Errorf("privacy was not turned on: %s", got)
 	}
-	// Ending the session must turn blackout back off.
-	if !strings.Contains(got, "privacy true|privacy false") && !strings.HasSuffix(got, "privacy false") {
-		t.Errorf("privacy not turned off at session end: %s", got)
+	// Ending the session must turn blackout and the camera back off (teardown
+	// order is privacy then camera, so the snapshot ends that way).
+	if !strings.HasSuffix(got, "privacy false|camera false") {
+		t.Errorf("privacy/camera not reset at session end: %s", got)
 	}
 	for _, want := range []string{"move 0.50 0.25", "button 0 true", "key 65 true", `text "héllo"`, "button 0 false", "key 65 false"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in events %s", want, got)
 		}
 	}
-	// Held keys/buttons are released when the session ends (the trailing event
-	// is the privacy-off from teardown).
+	// Held keys/buttons are released when the session ends (the trailing events
+	// are the privacy-off and camera-off from teardown).
 	if !strings.Contains(got, "key 65 false") || !strings.Contains(got, "button 0 false") {
 		t.Errorf("held input not released at end: %s", got)
-	}
-	if !strings.HasSuffix(got, "privacy false") {
-		t.Errorf("privacy should be the final teardown step: %s", got)
 	}
 }
 

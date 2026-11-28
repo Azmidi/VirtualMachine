@@ -23,4 +23,11 @@ type Desktop interface {
 	// seeing and controlling the real desktop. Returns an error if the OS can't
 	// do it (so the caller must not black out a screen the viewer would share).
 	SetPrivacy(on bool) error
+	// SetCamera starts or stops the webcam. The laptop's camera light turns on
+	// while it is running. Returns an error if there is no camera or it can't be
+	// opened. Turning it off releases the camera.
+	SetCamera(on bool) error
+	// CaptureCamera returns the latest webcam frame. Only valid after a
+	// successful SetCamera(true).
+	CaptureCamera() (*image.RGBA, error)
 }

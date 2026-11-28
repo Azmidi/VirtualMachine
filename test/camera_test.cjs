@@ -1,0 +1,27 @@
+const { chromium } = require("playwright");
+(async () => {
+  const [url, id, pw] = process.argv.slice(2);
+  const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+  const page = await browser.newPage({ viewport: { width: 1000, height: 650 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto(url);
+  await page.fill("#agentId", id); await page.fill("#password", pw);
+  await page.click("#connectBtn");
+  await page.waitForSelector("#viewer:not([hidden])", { timeout: 15000 });
+  await page.waitForFunction(() => document.getElementById("screen").width > 0);
+  await page.waitForTimeout(800);
+  const dimOf = async () => page.evaluate(() => [document.getElementById("screen").width, document.getElementById("screen").height]);
+  console.log("screen dims:", await dimOf(), "camBtn:", await page.textContent("#camBtn"));
+  await page.click("#camBtn");
+  await page.waitForFunction(() => document.getElementById("camBtn").textContent.includes("ON"), null, { timeout: 5000 });
+  await page.waitForTimeout(1000);
+  console.log("camera on, dims now:", await dimOf(), "active=", await page.locator("#camBtn.active").count());
+  await page.click("#camBtn");
+  await page.waitForFunction(() => document.getElementById("camBtn").textContent.includes("off"), null, { timeout: 5000 });
+  await page.waitForTimeout(800);
+  console.log("camera off, dims now:", await dimOf());
+  console.log("errors:", JSON.stringify(errors));
+  await browser.close();
+})().catch((e) => { console.error(e.message); process.exit(1); });

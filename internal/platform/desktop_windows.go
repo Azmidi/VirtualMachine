@@ -135,6 +135,7 @@ type winDesktop struct {
 	w, h  int
 	buf   []byte
 	priv  privacy
+	cam   camera
 }
 
 // New returns the desktop of the current interactive session.

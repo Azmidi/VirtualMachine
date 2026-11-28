@@ -23,3 +23,4 @@ button, select { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1
 #kbInput { position: fixed; left: -1000px; bottom: 0; width: 10px; height: 10px; opacity: 0; }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #303134; padding: 10px 16px; border-radius: 8px; max-width: 90vw; }
 #privBtn.active { background: #8c3a35; border-color: #c15a52; }
+#camBtn.active { background: #2f6fde; border-color: #4a84ea; }

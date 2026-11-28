@@ -55,7 +55,7 @@ Open the relay URL on your phone or another computer, enter the Laptop ID and pa
 | Scroll wheel scrolls | One-finger drag = click-and-drag |
 | Toolbar has Win, Esc, Tab, Alt+Tab and Task Manager | Two-finger drag = scroll, ⌨ opens the keyboard |
 
-The **Blackout** button blanks the laptop's own screen to solid black while you keep seeing and controlling it. See "Blackout mode" below.
+The **Camera** button switches the view between the laptop's screen and its webcam. The **Blackout** button blanks the laptop's own screen to solid black while you keep seeing and controlling it. See "Camera view" and "Blackout mode" below.
 
 Use **Low data** on mobile data. Turn your phone sideways for a bigger picture.
 
@@ -66,6 +66,16 @@ Run these from a terminal in `%LOCALAPPDATA%\Mirror`:
 * `mirror-agent.exe new-password`: makes a new password, and the old one stops working immediately
 * `mirror-agent.exe uninstall`: removes startup entry, config and the app
 * Log file: `%APPDATA%\Mirror\agent.log`
+
+## Camera view
+
+The **Camera** button in the viewer toolbar switches the stream from the laptop's screen to its **webcam**, and back. While the camera is on, the laptop's camera light turns on (it's hardware-controlled, so it's a reliable signal that the camera is in use). The camera is released when you switch back to the screen or disconnect.
+
+Notes and caveats:
+* Needs a working webcam with current Windows drivers. If there's no camera, or another app is already using it, the viewer shows "Camera unavailable" and stays on the screen view.
+* It uses Windows Media Foundation to capture frames and converts them to RGB. If the picture comes out upside down on your hardware, flip the `cameraFlipV` constant in `internal/platform/camera_windows.go` (it's a one-line change) and rebuild.
+* Mouse and keyboard still control the desktop while the camera view is up; the camera is a video source only.
+* This is the newest feature and the hardest to test without the exact hardware, so if a particular laptop's camera misbehaves, send me the message from `%APPDATA%\Mirror\agent.log` and it's usually a quick fix.
 
 ## Blackout mode (privacy screen)
 

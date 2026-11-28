@@ -17,8 +17,9 @@ import (
 
 type FakeDesktop struct {
 	mu     sync.Mutex
-	Events []string
-	start  time.Time
+	Events   []string
+	start    time.Time
+	cameraOn bool
 }
 
 func New() (Desktop, error) { return &FakeDesktop{start: time.Now()}, nil }
@@ -53,7 +54,34 @@ func (f *FakeDesktop) MouseButton(btn int, down bool) { f.log("button %d %v", bt
 func (f *FakeDesktop) Wheel(dx, dy int)               { f.log("wheel %d %d", dx, dy) }
 func (f *FakeDesktop) Key(vk uint16, ext, down bool)  { f.log("key %d %v", vk, down) }
 func (f *FakeDesktop) Text(s string)                  { f.log("text %q", s) }
-func (f *FakeDesktop) SetPrivacy(on bool) error       { f.log("privacy %v", on); return nil }
+func (f *FakeDesktop) SetPrivacy(on bool) error { f.log("privacy %v", on); return nil }
+
+func (f *FakeDesktop) SetCamera(on bool) error {
+	f.log("camera %v", on)
+	f.mu.Lock()
+	f.cameraOn = on
+	f.mu.Unlock()
+	return nil
+}
+
+func (f *FakeDesktop) CaptureCamera() (*image.RGBA, error) {
+	f.mu.Lock()
+	on := f.cameraOn
+	f.mu.Unlock()
+	if !on {
+		return nil, fmt.Errorf("camera is off")
+	}
+	// A distinct test pattern (mostly red) so it's clearly not the screen feed.
+	const w, h = 480, 360
+	img := image.NewRGBA(image.Rect(0, 0, w, h))
+	off := int(time.Since(f.start).Milliseconds() / 40)
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			img.SetRGBA(x, y, color.RGBA{200, uint8((x + off) % 120), uint8(y % 120), 255})
+		}
+	}
+	return img, nil
+}
 
 func ConfigDir() string {
 	if d := os.Getenv("MIRROR_CONFIG_DIR"); d != "" {

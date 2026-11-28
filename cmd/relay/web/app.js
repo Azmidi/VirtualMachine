@@ -144,6 +144,7 @@ async function onMessage(buf) {
       $("login").hidden = true; $("viewer").hidden = false;
       $("hostName").textContent = m.host || creds.id;
       setBlackout(false);
+      setCamera(false);
       applyQuality();
       canvas.focus();
     } else if (m.t === "status") {
@@ -151,6 +152,9 @@ async function onMessage(buf) {
     } else if (m.t === "priv") {
       setBlackout(!!m.on);
       if (!m.ok) toast("Blackout unavailable: " + (m.msg || "not supported on this laptop"), 5000);
+    } else if (m.t === "cam") {
+      setCamera(!!m.on);
+      if (!m.ok) toast("Camera unavailable: " + (m.msg || "could not open the camera"), 5000);
     }
     return;
   }
@@ -334,6 +338,16 @@ function setBlackout(on) {
   b.classList.toggle("active", on);
 }
 $("privBtn").addEventListener("click", () => { send({ t: "priv", d: !blackout }); canvas.focus(); });
+let camera = false;
+function setCamera(on) {
+  camera = on;
+  const b = $("camBtn");
+  b.textContent = "Camera: " + (on ? "ON" : "off");
+  b.classList.toggle("active", on);
+  // Controlling the desktop while watching the webcam makes no sense; relabel.
+  canvas.style.cursor = on ? "default" : "";
+}
+$("camBtn").addEventListener("click", () => { send({ t: "cam", d: !camera }); canvas.focus(); });
 $("quality").addEventListener("change", () => { localStorage.setItem("mirror:quality", $("quality").value); applyQuality(); canvas.focus(); });
 $("fsBtn").addEventListener("click", () => {
   if (document.fullscreenElement) document.exitFullscreen(); else $("viewer").requestFullscreen?.().catch(() => {});

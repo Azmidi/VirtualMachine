@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: mirror-relay
+    name: mirage-relay
     runtime: docker
     plan: free           # free tier; the agent's always-open connection keeps it awake while connected
                          # (change to "starter" for guaranteed always-on if the laptop ever shows offline)

@@ -56,7 +56,7 @@ function send(obj) {
 }
 
 function storedKey(id) {
-  try { return JSON.parse(localStorage.getItem("mirror:key:" + id)); } catch { return null; }
+  try { return JSON.parse(localStorage.getItem("mirage:key:" + id)); } catch { return null; }
 }
 
 function connect() {
@@ -65,7 +65,7 @@ function connect() {
   const remember = $("remember").checked;
   const rememberedKey = storedKey(id);
   if (!id || (!password && !rememberedKey)) return showLogin("Enter the laptop ID and password.");
-  localStorage.setItem("mirror:lastId", id);
+  localStorage.setItem("mirage:lastId", id);
   creds = { id, password, remember, rememberedKey };
   $("connectBtn").disabled = true;
   $("loginStatus").textContent = "Connecting…";
@@ -106,7 +106,7 @@ async function onMessage(buf) {
   const err = plainError(buf);
   if (err) {
     if (err === "auth") {
-      if (creds.rememberedKey && !creds.password) localStorage.removeItem("mirror:key:" + creds.id);
+      if (creds.rememberedKey && !creds.password) localStorage.removeItem("mirage:key:" + creds.id);
       return fail("Wrong password.");
     }
     if (err === "locked") return fail("Too many wrong passwords. The laptop is refusing connections for 10 minutes.");
@@ -122,7 +122,7 @@ async function onMessage(buf) {
       $("loginStatus").textContent = "Checking password…";
       k = await deriveKey(creds.password, h.salt, h.iter);
     } else {
-      localStorage.removeItem("mirror:key:" + creds.id);
+      localStorage.removeItem("mirage:key:" + creds.id);
       return fail("The laptop's password changed. Enter the new password.");
     }
     creds.k = k; creds.salt = h.salt;
@@ -137,8 +137,8 @@ async function onMessage(buf) {
     const m = JSON.parse(dec.decode(p.subarray(1)));
     if (m.t === "ok" && phase === "auth") {
       phase = "live";
-      if (creds.remember) localStorage.setItem("mirror:key:" + creds.id, JSON.stringify({ salt: hex(creds.salt), k: hex(creds.k) }));
-      else localStorage.removeItem("mirror:key:" + creds.id);
+      if (creds.remember) localStorage.setItem("mirage:key:" + creds.id, JSON.stringify({ salt: hex(creds.salt), k: hex(creds.k) }));
+      else localStorage.removeItem("mirage:key:" + creds.id);
       $("password").value = "";
       refreshRemembered();
       $("login").hidden = true; $("viewer").hidden = false;
@@ -348,7 +348,7 @@ function setCamera(on) {
   canvas.style.cursor = on ? "default" : "";
 }
 $("camBtn").addEventListener("click", () => { send({ t: "cam", d: !camera }); canvas.focus(); });
-$("quality").addEventListener("change", () => { localStorage.setItem("mirror:quality", $("quality").value); applyQuality(); canvas.focus(); });
+$("quality").addEventListener("change", () => { localStorage.setItem("mirage:quality", $("quality").value); applyQuality(); canvas.focus(); });
 $("fsBtn").addEventListener("click", () => {
   if (document.fullscreenElement) document.exitFullscreen(); else $("viewer").requestFullscreen?.().catch(() => {});
 });
@@ -363,7 +363,7 @@ function refreshRemembered() {
 }
 $("agentId").addEventListener("input", refreshRemembered);
 
-$("agentId").value = localStorage.getItem("mirror:lastId") || "";
-$("quality").value = localStorage.getItem("mirror:quality") || (matchMedia("(max-width: 700px)").matches ? "low" : "med");
+$("agentId").value = localStorage.getItem("mirage:lastId") || "";
+$("quality").value = localStorage.getItem("mirage:quality") || (matchMedia("(max-width: 700px)").matches ? "low" : "med");
 refreshRemembered();
 if (!window.isSecureContext) showLogin("This page must be opened over https:// for encryption to work.");

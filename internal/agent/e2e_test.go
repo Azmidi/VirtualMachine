@@ -13,9 +13,9 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"mirror/internal/platform"
-	"mirror/internal/proto"
-	"mirror/internal/relay"
+	"mirage/internal/platform"
+	"mirage/internal/proto"
+	"mirage/internal/relay"
 )
 
 const testToken = "test-relay-token-0123456789abcdef"

@@ -1,4 +1,4 @@
-module mirror
+module mirage
 
 go 1.26.0
 

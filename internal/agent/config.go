@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"mirror/internal/platform"
-	"mirror/internal/proto"
+	"mirage/internal/platform"
+	"mirage/internal/proto"
 )
 
-// Config is stored at %APPDATA%\Mirror\config.json. The relay token and the
+// Config is stored at %APPDATA%\Mirage\config.json. The relay token and the
 // password-derived key are encrypted with Windows DPAPI (only this Windows user
 // can decrypt them). The password itself is never stored.
 type Config struct {

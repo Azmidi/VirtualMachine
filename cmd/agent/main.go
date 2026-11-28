@@ -1,12 +1,12 @@
-// Command mirror-agent runs on the Windows laptop.
+// Command mirage-agent runs on the Windows laptop.
 //
-//	mirror-agent.exe setup -relay https://your-relay.example.com -token RELAY_TOKEN
-//	mirror-agent.exe new-password
-//	mirror-agent.exe uninstall
-//	mirror-agent.exe run            (what starts automatically at login)
+//	mirage-agent.exe setup -relay https://your-relay.example.com -token RELAY_TOKEN
+//	mirage-agent.exe new-password
+//	mirage-agent.exe uninstall
+//	mirage-agent.exe run            (what starts automatically at login)
 //
 // It is built as a GUI program, so it never opens a console window; results
-// are shown in message boxes and the log is in %APPDATA%\Mirror\agent.log.
+// are shown in message boxes and the log is in %APPDATA%\Mirage\agent.log.
 package main
 
 import (
@@ -26,18 +26,18 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"mirror/internal/agent"
-	"mirror/internal/platform"
+	"mirage/internal/agent"
+	"mirage/internal/platform"
 )
 
-const title = "Mirror remote access"
+const title = "Mirage remote access"
 
 func main() {
 	if len(os.Args) < 2 {
 		if _, err := agent.LoadConfig(); err == nil {
 			os.Args = append(os.Args, "run")
 		} else {
-			platform.Message(title, "Mirror is not set up yet.\n\nRun install.ps1, or from a terminal:\n  mirror-agent.exe setup -relay https://YOUR-RELAY -token YOUR_RELAY_TOKEN", true)
+			platform.Message(title, "Mirage is not set up yet.\n\nRun install.ps1, or from a terminal:\n  mirage-agent.exe setup -relay https://YOUR-RELAY -token YOUR_RELAY_TOKEN", true)
 			return
 		}
 	}
@@ -107,7 +107,7 @@ func run() error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	log.Printf("Mirror agent starting (id %s, relay %s)", cfg.AgentID, cfg.RelayURL)
+	log.Printf("Mirage agent starting (id %s, relay %s)", cfg.AgentID, cfg.RelayURL)
 	return a.Run(ctx)
 }
 
@@ -155,7 +155,7 @@ func installSelf() (string, error) {
 
 func setup(args []string) error {
 	fs := flag.NewFlagSet("setup", flag.ContinueOnError)
-	relay := fs.String("relay", "", "relay URL, e.g. https://mirror-relay.onrender.com")
+	relay := fs.String("relay", "", "relay URL, e.g. https://mirage-relay.onrender.com")
 	token := fs.String("token", "", "the relay's RELAY_TOKEN")
 	keepAwake := fs.Bool("keep-awake", true, "stop the laptop sleeping on idle while the agent runs")
 	if err := fs.Parse(args); err != nil {
@@ -190,7 +190,7 @@ func setup(args []string) error {
 	if err := platform.StartDetached(exe); err != nil {
 		return fmt.Errorf("start agent: %w", err)
 	}
-	showCredentials(cfg, pw, "Mirror is installed and running. It will start automatically every time you log in.")
+	showCredentials(cfg, pw, "Mirage is installed and running. It will start automatically every time you log in.")
 	return nil
 }
 
@@ -200,14 +200,14 @@ func showCredentials(cfg *agent.Config, pw, intro string) {
 		"Laptop ID:   "+cfg.AgentID+"\n"+
 		"Password:    "+pw+"\n\n"+
 		"Save the password in your password manager NOW. It is not stored anywhere and cannot be shown again "+
-		"(you can make a new one with: mirror-agent.exe new-password).\n\n"+
+		"(you can make a new one with: mirage-agent.exe new-password).\n\n"+
 		"Tip: press Ctrl+C to copy the text of this box.", false)
 }
 
 func newPassword() error {
 	cfg, err := agent.LoadConfig()
 	if err != nil {
-		return errors.New("Mirror is not set up yet; run setup first")
+		return errors.New("Mirage is not set up yet; run setup first")
 	}
 	pw := agent.NewPassword()
 	if err := cfg.SetSecrets("", pw); err != nil {
@@ -229,6 +229,6 @@ func uninstall() error {
 	time.Sleep(500 * time.Millisecond)
 	os.RemoveAll(platform.ConfigDir())
 	os.Remove(platform.InstalledExe())
-	platform.Message(title, "Mirror has been removed from this laptop.", false)
+	platform.Message(title, "Mirage has been removed from this laptop.", false)
 	return nil
 }

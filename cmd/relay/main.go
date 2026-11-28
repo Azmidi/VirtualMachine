@@ -1,4 +1,4 @@
-// Command relay runs the Mirror relay server on a public host.
+// Command relay runs the Mirage relay server on a public host.
 //
 // Environment:
 //
@@ -6,7 +6,7 @@
 //	PORT         port to listen on (default 8080). Use behind an HTTPS proxy/PaaS.
 //
 // Or, on a plain VPS with a domain pointing at it, let the relay get its own
-// Let's Encrypt certificate:  relay -domain mirror.example.com   (listens on 80 + 443)
+// Let's Encrypt certificate:  relay -domain mirage.example.com   (listens on 80 + 443)
 package main
 
 import (
@@ -21,7 +21,7 @@ import (
 
 	"golang.org/x/crypto/acme/autocert"
 
-	"mirror/internal/relay"
+	"mirage/internal/relay"
 )
 
 //go:embed web

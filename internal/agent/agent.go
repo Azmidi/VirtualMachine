@@ -24,8 +24,8 @@ import (
 	"github.com/gorilla/websocket"
 	"golang.org/x/image/draw"
 
-	"mirror/internal/platform"
-	"mirror/internal/proto"
+	"mirage/internal/platform"
+	"mirage/internal/proto"
 )
 
 type Agent struct {

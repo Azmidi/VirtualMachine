@@ -1,4 +1,4 @@
-// Package proto implements Mirror's end-to-end encrypted session protocol.
+// Package proto implements Mirage's end-to-end encrypted session protocol.
 //
 // The relay server only forwards bytes between the agent (the Windows laptop)
 // and the viewer (a browser). It never sees the password or the session keys,
@@ -11,7 +11,7 @@
 //	agent  -> viewer : Seal({"t":"ok", ...})
 //
 // The long-term key K = PBKDF2-SHA256(password, salt, iterations, 32).
-// Session keys    = HKDF-SHA256(K, salt = agentNonce|viewerNonce, info = "mirror-v1 c2a" / "mirror-v1 a2c").
+// Session keys    = HKDF-SHA256(K, salt = agentNonce|viewerNonce, info = "mirage-v1 c2a" / "mirage-v1 a2c").
 // Each sealed message is counter[u64 BE] | AES-256-GCM(ciphertext|tag) with
 // nonce = 4-byte direction prefix | counter. Counters must strictly increase,
 // which blocks replays and reordering. Both nonces are fresh per session, so
@@ -52,8 +52,8 @@ var (
 	ErrShort    = errors.New("message too short")
 	prefixC2A   = [4]byte{'c', '2', 'a', 0}
 	prefixA2C   = [4]byte{'a', '2', 'c', 0}
-	infoC2A     = []byte("mirror-v1 c2a")
-	infoA2C     = []byte("mirror-v1 a2c")
+	infoC2A     = []byte("mirage-v1 c2a")
+	infoA2C     = []byte("mirage-v1 a2c")
 )
 
 // DeriveKey turns the user's password into the long-term key K.

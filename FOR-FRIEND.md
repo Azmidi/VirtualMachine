@@ -1,8 +1,8 @@
-# Setting up Mirror on your computer
+# Setting up Mirage on your computer
 
 Hi! Thanks for helping me test this.
 
-**What this is:** Mirror is a little app I'm trying out. Once it's installed on your Windows computer, it lets me see and control your screen from my phone or laptop, like a remote helper, so I can check that it works. You stay in control: you can close the app or uninstall it any time.
+**What this is:** Mirage is a little app I'm trying out. Once it's installed on your Windows computer, it lets me see and control your screen from my phone or laptop, like a remote helper, so I can check that it works. You stay in control: you can close the app or uninstall it any time.
 
 It only does something while I'm actually connected, and only one person can connect at a time.
 
@@ -15,7 +15,7 @@ I'll send you two things separately (they're like a web address and a key):
 
 ## Install steps (about 5 minutes)
 
-1. Unzip the file I sent, **mirror-windows.zip** (right-click it → **Extract All**).
+1. Unzip the file I sent, **mirage-windows.zip** (right-click it → **Extract All**).
 2. In the unzipped folder, right-click **install.ps1** and choose **Run with PowerShell**.
    - If Windows shows a blue "Windows protected your PC" box, click **More info**, then **Run anyway**. (That just appears because the app isn't from a big company; it's the one I sent you.)
 3. It will ask you to paste in the **relay address** and the **relay token** I gave you.
@@ -31,10 +31,10 @@ That's it. The app then runs quietly in the background and starts itself wheneve
 
 ## When we're done testing
 
-To remove it completely, open the folder `Mirror` inside your computer's `AppData\Local` folder and run:
+To remove it completely, open the folder `Mirage` inside your computer's `AppData\Local` folder and run:
 
 ```
-mirror-agent.exe uninstall
+mirage-agent.exe uninstall
 ```
 
 Or just tell me and I'll walk you through it. Thanks again!

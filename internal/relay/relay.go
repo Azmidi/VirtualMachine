@@ -20,7 +20,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"mirror/internal/proto"
+	"mirage/internal/proto"
 )
 
 var idRe = regexp.MustCompile(`^[a-z0-9]{6,40}$`)

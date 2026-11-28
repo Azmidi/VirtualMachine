@@ -84,11 +84,11 @@ func (f *FakeDesktop) CaptureCamera() (*image.RGBA, error) {
 }
 
 func ConfigDir() string {
-	if d := os.Getenv("MIRROR_CONFIG_DIR"); d != "" {
+	if d := os.Getenv("MIRAGE_CONFIG_DIR"); d != "" {
 		return d
 	}
 	d, _ := os.UserConfigDir()
-	return filepath.Join(d, "mirror")
+	return filepath.Join(d, "mirage")
 }
 func InstallDir() string                 { return ConfigDir() }
 func InstalledExe() string               { exe, _ := os.Executable(); return exe }

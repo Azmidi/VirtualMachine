@@ -113,7 +113,7 @@ func (p *privacy) run() {
 	// All window calls must stay on the thread that created the window.
 	runtime.LockOSThread()
 
-	className, _ := windows.UTF16PtrFromString("MirrorPrivacyBlackout")
+	className, _ := windows.UTF16PtrFromString("MiragePrivacyBlackout")
 	hInst, _, _ := pGetModuleHandleW.Call(0)
 	black, _, _ := pCreateSolidBrush.Call(0x000000)
 

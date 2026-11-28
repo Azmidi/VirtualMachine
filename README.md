@@ -1,13 +1,13 @@
-# Mirror: your own remote access to your Windows laptop
+# Mirage: your own remote access to your Windows laptop
 
 See and control your laptop's screen from your phone or any other computer, from any network, without opening ports on your router.
 
 ```
- Phone / other PC (browser)  ──HTTPS──▶  Relay server (cloud)  ◀──HTTPS──  Windows laptop (mirror-agent.exe)
+ Phone / other PC (browser)  ──HTTPS──▶  Relay server (cloud)  ◀──HTTPS──  Windows laptop (mirage-agent.exe)
                 └──────────── end-to-end encrypted (AES-256-GCM) ────────────┘
 ```
 
-* **mirror-agent.exe** runs on the laptop. It starts at login, runs in the background with no window, and keeps an *outgoing* connection to the relay, which is why it works behind any Wi-Fi or NAT.
+* **mirage-agent.exe** runs on the laptop. It starts at login, runs in the background with no window, and keeps an *outgoing* connection to the relay, which is why it works behind any Wi-Fi or NAT.
 * **The relay** is a small server you host. It serves the viewer web page and passes encrypted bytes between the laptop and your browser. **It cannot see your screen or your password.**
 * **The viewer** is a web page: open your relay's URL on any device, enter the Laptop ID and password.
 
@@ -20,15 +20,15 @@ You need it on the internet with HTTPS. Pick one:
 **Option A: Render (easiest, no domain needed).**
 1. Put this folder in a GitHub repository (private is fine).
 2. On render.com: **New → Blueprint**, pick the repo. It reads `render.yaml`, builds the `Dockerfile`, and generates a random `RELAY_TOKEN`.
-3. When it's live, note the URL (like `https://mirror-relay-xxxx.onrender.com`) and copy `RELAY_TOKEN` from the service's **Environment** tab.
+3. When it's live, note the URL (like `https://mirage-relay-xxxx.onrender.com`) and copy `RELAY_TOKEN` from the service's **Environment** tab.
 
    `render.yaml` uses the always-on Starter plan (about $7/month). The free plan can go to sleep, and then the laptop looks offline until the relay is woken up.
 
 **Option B: Any Linux VPS with a domain name.**
-Point a domain (e.g. `mirror.example.com`) at the server, then:
+Point a domain (e.g. `mirage.example.com`) at the server, then:
 ```sh
 go build -o relay ./cmd/relay           # or build on your PC with GOOS=linux
-RELAY_TOKEN="$(openssl rand -hex 24)" ./relay -domain mirror.example.com
+RELAY_TOKEN="$(openssl rand -hex 24)" ./relay -domain mirage.example.com
 ```
 It gets its own Let's Encrypt certificate (ports 80 and 443 must be open on the *server*, not your home router). Run it under systemd so it restarts automatically.
 
@@ -41,7 +41,7 @@ Any other host that runs Docker containers and supports WebSockets works too (Fl
 3. Paste the relay URL and the relay token.
 4. A window shows your **Laptop ID** and **password**. **Save them in your password manager now.** The password is not stored anywhere and can't be shown again (Ctrl+C copies the window's text).
 
-The agent copies itself to `%LOCALAPPDATA%\Mirror`, starts now, and starts again at every login.
+The agent copies itself to `%LOCALAPPDATA%\Mirage`, starts now, and starts again at every login.
 
 Windows SmartScreen may warn that the app is from an unknown publisher, because it isn't code-signed. Choose **More info → Run anyway**.
 
@@ -61,11 +61,11 @@ Use **Low data** on mobile data. Turn your phone sideways for a bigger picture.
 
 ## Everyday commands (on the laptop)
 
-Run these from a terminal in `%LOCALAPPDATA%\Mirror`:
+Run these from a terminal in `%LOCALAPPDATA%\Mirage`:
 
-* `mirror-agent.exe new-password`: makes a new password, and the old one stops working immediately
-* `mirror-agent.exe uninstall`: removes startup entry, config and the app
-* Log file: `%APPDATA%\Mirror\agent.log`
+* `mirage-agent.exe new-password`: makes a new password, and the old one stops working immediately
+* `mirage-agent.exe uninstall`: removes startup entry, config and the app
+* Log file: `%APPDATA%\Mirage\agent.log`
 
 ## Camera view
 
@@ -75,7 +75,7 @@ Notes and caveats:
 * Needs a working webcam with current Windows drivers. If there's no camera, or another app is already using it, the viewer shows "Camera unavailable" and stays on the screen view.
 * It uses Windows Media Foundation to capture frames and converts them to RGB. If the picture comes out upside down on your hardware, flip the `cameraFlipV` constant in `internal/platform/camera_windows.go` (it's a one-line change) and rebuild.
 * Mouse and keyboard still control the desktop while the camera view is up; the camera is a video source only.
-* This is the newest feature and the hardest to test without the exact hardware, so if a particular laptop's camera misbehaves, send me the message from `%APPDATA%\Mirror\agent.log` and it's usually a quick fix.
+* This is the newest feature and the hardest to test without the exact hardware, so if a particular laptop's camera misbehaves, send me the message from `%APPDATA%\Mirage\agent.log` and it's usually a quick fix.
 
 ## Blackout mode (privacy screen)
 
@@ -113,7 +113,7 @@ Requirements and caveats:
 
 ```sh
 go test ./...                                  # end-to-end tests (relay + agent + viewer protocol)
-GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui -s -w" -o dist/mirror-agent.exe ./cmd/agent
+GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui -s -w" -o dist/mirage-agent.exe ./cmd/agent
 RELAY_TOKEN=local-test-token-abcdefghijklmnop go run ./cmd/relay   # then open http://localhost:8080
 ```
 On Linux/macOS the agent builds with a fake test-pattern desktop, so you can try the whole flow locally. `test/` has a Node and a Playwright check that run the real viewer code against it.

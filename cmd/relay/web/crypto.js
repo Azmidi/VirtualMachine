@@ -1,4 +1,4 @@
-// End-to-end encryption for the Mirror viewer. Must match internal/proto/proto.go.
+// End-to-end encryption for the Mirage viewer. Must match internal/proto/proto.go.
 const enc = new TextEncoder();
 const MAGIC = enc.encode("MIR1");
 export const KIND_JSON = 0, KIND_FRAME = 1;
@@ -49,8 +49,8 @@ export class Channel {
     const salt = new Uint8Array(64);
     salt.set(agentNonce); salt.set(viewerNonce, 32);
     const c = new Channel();
-    c.sendKey = await hkdfAes(k, salt, "mirror-v1 c2a");
-    c.recvKey = await hkdfAes(k, salt, "mirror-v1 a2c");
+    c.sendKey = await hkdfAes(k, salt, "mirage-v1 c2a");
+    c.recvKey = await hkdfAes(k, salt, "mirage-v1 a2c");
     c.sendCtr = 0n; c.lastRecv = 0n;
     return c;
   }

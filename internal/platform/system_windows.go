@@ -21,20 +21,20 @@ var (
 )
 
 const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
-const runValue = "MirrorAgent"
+const runValue = "MirageAgent"
 
-// ConfigDir is %APPDATA%\Mirror (per-user, roams with the profile).
+// ConfigDir is %APPDATA%\Mirage (per-user, roams with the profile).
 func ConfigDir() string {
 	d, _ := os.UserConfigDir()
-	return filepath.Join(d, "Mirror")
+	return filepath.Join(d, "Mirage")
 }
 
-// InstallDir is %LOCALAPPDATA%\Mirror, where the agent copies itself.
+// InstallDir is %LOCALAPPDATA%\Mirage, where the agent copies itself.
 func InstallDir() string {
-	return filepath.Join(os.Getenv("LOCALAPPDATA"), "Mirror")
+	return filepath.Join(os.Getenv("LOCALAPPDATA"), "Mirage")
 }
 
-const exeName = "mirror-agent.exe"
+const exeName = "mirage-agent.exe"
 
 func InstalledExe() string { return filepath.Join(InstallDir(), exeName) }
 
@@ -115,7 +115,7 @@ var instanceMutex windows.Handle
 
 // SingleInstance returns false if another agent is already running for this user.
 func SingleInstance() bool {
-	name, _ := windows.UTF16PtrFromString(`Local\MirrorAgentSingleton`)
+	name, _ := windows.UTF16PtrFromString(`Local\MirageAgentSingleton`)
 	h, err := windows.CreateMutex(nil, false, name)
 	if err == windows.ERROR_ALREADY_EXISTS {
 		windows.CloseHandle(h)

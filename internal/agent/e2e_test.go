@@ -232,3 +232,21 @@ func TestAgentURLRequiresHTTPS(t *testing.T) {
 		t.Fatalf("got %q %v", u, err)
 	}
 }
+
+func TestViewerOfflineMessage(t *testing.T) {
+	srv := httptest.NewServer(relay.New(testToken, fstest.MapFS{}).Handler())
+	defer srv.Close()
+	base := "ws" + strings.TrimPrefix(srv.URL, "http")
+	ws, _, err := websocket.DefaultDialer.Dial(base+"/viewer?id=nosuchlaptop1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ws.SetReadDeadline(time.Now().Add(5 * time.Second))
+	_, m, err := ws.ReadMessage()
+	if err != nil {
+		t.Fatalf("expected an offline data message, got error: %v", err)
+	}
+	if string(m) != "MIRXoffline" {
+		t.Fatalf("want MIRXoffline, got %q", m)
+	}
+}

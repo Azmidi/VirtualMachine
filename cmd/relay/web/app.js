@@ -110,6 +110,8 @@ async function onMessage(buf) {
       return fail("Wrong password.");
     }
     if (err === "locked") return fail("Too many wrong passwords. The laptop is refusing connections for 10 minutes.");
+    if (err === "offline") return fail("Laptop is offline (or the ID is wrong). Make sure it's switched on and connected to the internet.");
+    if (err === "replaced") return fail("Another device connected to this laptop.");
     return fail("Laptop refused the connection (" + err + ").");
   }
   if (phase === "hello") {

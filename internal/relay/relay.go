@@ -267,6 +267,10 @@ func (s *Server) handleViewer(w http.ResponseWriter, r *http.Request) {
 	a := s.agents[id]
 	s.mu.Unlock()
 	if a == nil || !idRe.MatchString(id) {
+		// Send the reason as a normal data message first: some hosting proxies
+		// (e.g. Render) drop the WebSocket close code/reason, so the browser
+		// would otherwise only see a generic failure.
+		v.write(websocket.BinaryMessage, []byte("MIRXoffline"))
 		v.close(4404, "laptop is offline or the ID is wrong")
 		return
 	}
@@ -277,6 +281,7 @@ func (s *Server) handleViewer(w http.ResponseWriter, r *http.Request) {
 	a.viewer = v
 	a.mu.Unlock()
 	if old != nil {
+		old.write(websocket.BinaryMessage, []byte("MIRXreplaced"))
 		old.close(4409, "another viewer connected")
 	}
 	if err := a.write(websocket.TextMessage, control("viewer_connected")); err != nil {

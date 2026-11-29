@@ -117,16 +117,42 @@ func (a *Agent) connectOnce(ctx context.Context, wsURL string) error {
 	log.Printf("connected to relay as %s", a.ID)
 	c := &wsConn{ws: ws}
 
-	// The relay pings every 25s; treat 90s of silence as a dead link.
+	// Keepalive. Some proxies (e.g. Render) don't reliably forward the relay's
+	// server-initiated pings, which made the link look dead after ~90s and
+	// flap. So the agent drives its own pings (client->server is forwarded
+	// reliably) and treats a pong, a relay ping, or any message as liveness.
 	ws.SetReadDeadline(time.Now().Add(90 * time.Second))
+	bump := func() { ws.SetReadDeadline(time.Now().Add(90 * time.Second)) }
+	ws.SetPongHandler(func(string) error { bump(); return nil })
 	ws.SetPingHandler(func(p string) error {
-		ws.SetReadDeadline(time.Now().Add(90 * time.Second))
+		bump()
 		c.mu.Lock()
 		defer c.mu.Unlock()
 		return ws.WriteControl(websocket.PongMessage, []byte(p), time.Now().Add(10*time.Second))
 	})
 	stop := context.AfterFunc(ctx, func() { ws.Close() })
 	defer stop()
+
+	pingDone := make(chan struct{})
+	defer close(pingDone)
+	go func() {
+		t := time.NewTicker(20 * time.Second)
+		defer t.Stop()
+		for {
+			select {
+			case <-pingDone:
+				return
+			case <-t.C:
+				c.mu.Lock()
+				err := ws.WriteControl(websocket.PingMessage, nil, time.Now().Add(10*time.Second))
+				c.mu.Unlock()
+				if err != nil {
+					ws.Close()
+					return
+				}
+			}
+		}
+	}()
 
 	var cancel context.CancelFunc = func() {}
 	var inbox chan []byte

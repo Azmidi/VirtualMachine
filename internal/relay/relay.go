@@ -136,6 +136,18 @@ func keepalive(c *conn, done chan struct{}) {
 		c.ws.SetReadDeadline(time.Now().Add(75 * time.Second))
 		return nil
 	})
+	// Clients drive their own pings; treat an incoming ping as liveness and
+	// answer it (in addition to gorilla's default pong).
+	c.ws.SetPingHandler(func(m string) error {
+		c.ws.SetReadDeadline(time.Now().Add(75 * time.Second))
+		c.wm.Lock()
+		defer c.wm.Unlock()
+		err := c.ws.WriteControl(websocket.PongMessage, []byte(m), time.Now().Add(10*time.Second))
+		if err == websocket.ErrCloseSent {
+			return nil
+		}
+		return err
+	})
 	t := time.NewTicker(25 * time.Second)
 	defer t.Stop()
 	for {

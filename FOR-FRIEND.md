@@ -15,11 +15,14 @@ I'll send you two things separately (they're like a web address and a key):
 
 ## Install steps (about 5 minutes)
 
-1. Unzip the file I sent, **mirage-windows.zip** (right-click it → **Extract All**).
-2. In the unzipped folder, right-click **install.ps1** and choose **Run with PowerShell**.
+1. Unzip the file I sent, **mirage-windows.zip** (right-click it → **Extract All**). Important: actually extract it, don't just open/peek inside the zip.
+2. In the unzipped folder, **double-click `Install Mirage.bat`**.
    - If Windows shows a blue "Windows protected your PC" box, click **More info**, then **Run anyway**. (That just appears because the app isn't from a big company; it's the one I sent you.)
+   - A black window opens and stays open with questions, that's normal.
 3. It will ask you to paste in the **relay address** and the **relay token** I gave you.
-4. A window pops up showing a **Laptop ID** and a **password**. **Please send those two back to me** so I can connect. (After that you can close the window.)
+4. A window pops up showing a **Laptop ID** and a **password**. **Please send those two back to me** so I can connect. (After that you can close everything.)
+
+> If a black window flashes and vanishes instantly, you probably ran `install.ps1` directly instead of `Install Mirage.bat`. Use the `.bat` file, it's the one that works in one click.
 
 That's it. The app then runs quietly in the background and starts itself whenever you turn the computer on. There's no window to keep open.
 

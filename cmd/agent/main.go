@@ -111,22 +111,34 @@ func run() error {
 	return a.Run(ctx)
 }
 
-// checkRelay makes one test connection so setup fails early on typos.
+// checkRelay makes a test connection so setup fails early on typos. It is
+// patient: a free-tier relay (e.g. Render free) may be asleep and take up to a
+// minute to wake on the first connection, so we retry for a while before giving
+// up. A wrong token (401) fails immediately.
 func checkRelay(relayURL, id, token string) error {
 	u, err := agent.AgentURL(relayURL, id)
 	if err != nil {
 		return err
 	}
-	d := websocket.Dialer{Proxy: http.ProxyFromEnvironment, HandshakeTimeout: 15 * time.Second}
-	ws, resp, err := d.Dial(u, http.Header{"Authorization": {"Bearer " + token}})
-	if err != nil {
+	d := websocket.Dialer{Proxy: http.ProxyFromEnvironment, HandshakeTimeout: 30 * time.Second}
+	deadline := time.Now().Add(100 * time.Second)
+	var lastErr error
+	for {
+		ws, resp, err := d.Dial(u, http.Header{"Authorization": {"Bearer " + token}})
+		if err == nil {
+			ws.Close()
+			return nil
+		}
 		if resp != nil && resp.StatusCode == http.StatusUnauthorized {
 			return errors.New("the relay rejected the relay token; check RELAY_TOKEN on the relay")
 		}
-		return fmt.Errorf("could not reach the relay at %s: %v", relayURL, err)
+		lastErr = err
+		if time.Now().After(deadline) {
+			break
+		}
+		time.Sleep(3 * time.Second)
 	}
-	ws.Close()
-	return nil
+	return fmt.Errorf("could not reach the relay at %s after waiting: %v", relayURL, lastErr)
 }
 
 func installSelf() (string, error) {

@@ -86,7 +86,7 @@ function connect() {
     if (userClosed) return showLogin("Disconnected.");
     if (ev.code === 4404) return showLogin("Laptop is offline (or the ID is wrong). Is it switched on and connected to the internet?");
     if (ev.code === 4409) return showLogin("Another device connected to this laptop.");
-    if (prev !== "failed") showLogin(wasLive ? "Connection lost: " + (ev.reason || "network") : "Could not connect" + (ev.reason ? ": " + ev.reason : "."));
+    if (prev !== "failed") showLogin(wasLive ? "Connection lost: " + (ev.reason || "network") : "Could not connect to the relay. Check your internet, and if you've retried several times, wait a minute and try once more.");
   };
 }
 

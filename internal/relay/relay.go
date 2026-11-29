@@ -95,7 +95,12 @@ func clientIP(r *http.Request) string {
 	return h
 }
 
-// allow is a per-IP token bucket: burst 10, refill 1 every 6s.
+// allow is a per-IP token bucket. It's a coarse flood guard only; the real
+// brute-force defense is the agent's 5-wrong-password lockout. Keep it generous
+// so normal retries and agent reconnects (which share a NAT IP with the viewer)
+// don't get blocked: burst 60, refill ~1/sec.
+const rlBurst = 60
+
 func (s *Server) allow(ip string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -105,10 +110,10 @@ func (s *Server) allow(ip string) bool {
 		if len(s.limit) > 10000 {
 			s.limit = map[string]*bucket{}
 		}
-		b = &bucket{tokens: 10, last: now}
+		b = &bucket{tokens: rlBurst, last: now}
 		s.limit[ip] = b
 	}
-	b.tokens = min(10, b.tokens+now.Sub(b.last).Seconds()/6)
+	b.tokens = min(rlBurst, b.tokens+now.Sub(b.last).Seconds())
 	b.last = now
 	if b.tokens < 1 {
 		return false

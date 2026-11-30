@@ -32,11 +32,35 @@ import (
 
 const title = "Mirage remote access"
 
+// These are optionally baked into a "pre-filled" build with:
+//
+//	go build -ldflags "-X main.bakedRelay=https://… -X main.bakedToken=… \
+//	    -X main.bakedID=… -X main.bakedPassword=…" ./cmd/agent
+//
+// When all four are set and the program is double-clicked on a machine that is
+// not set up yet, it installs itself silently-to-the-user using these values,
+// so the person running it only has to approve "Run anyway" once. The install
+// is still visible: it registers a Startup entry and shows a confirmation box.
+// The relay URL alone (no secrets) is also used as a convenient default.
+var (
+	bakedRelay    string
+	bakedToken    string
+	bakedID       string
+	bakedPassword string
+)
+
 func main() {
 	if len(os.Args) < 2 {
-		if _, err := agent.LoadConfig(); err == nil {
+		switch {
+		case configExists():
 			os.Args = append(os.Args, "run")
-		} else {
+		case bakedRelay != "" && bakedToken != "" && bakedID != "" && bakedPassword != "":
+			if err := provision(); err != nil {
+				platform.Message(title, "Could not set up Mirage:\n\n"+err.Error(), true)
+				os.Exit(1)
+			}
+			return
+		default:
 			platform.Message(title, "Mirage is not set up yet.\n\nRun install.ps1, or from a terminal:\n  mirage-agent.exe setup -relay https://YOUR-RELAY -token YOUR_RELAY_TOKEN", true)
 			return
 		}
@@ -111,34 +135,22 @@ func run() error {
 	return a.Run(ctx)
 }
 
-// checkRelay makes a test connection so setup fails early on typos. It is
-// patient: a free-tier relay (e.g. Render free) may be asleep and take up to a
-// minute to wake on the first connection, so we retry for a while before giving
-// up. A wrong token (401) fails immediately.
+// checkRelay makes one test connection so setup fails early on typos.
 func checkRelay(relayURL, id, token string) error {
 	u, err := agent.AgentURL(relayURL, id)
 	if err != nil {
 		return err
 	}
-	d := websocket.Dialer{Proxy: http.ProxyFromEnvironment, HandshakeTimeout: 30 * time.Second}
-	deadline := time.Now().Add(100 * time.Second)
-	var lastErr error
-	for {
-		ws, resp, err := d.Dial(u, http.Header{"Authorization": {"Bearer " + token}})
-		if err == nil {
-			ws.Close()
-			return nil
-		}
+	d := websocket.Dialer{Proxy: http.ProxyFromEnvironment, HandshakeTimeout: 15 * time.Second}
+	ws, resp, err := d.Dial(u, http.Header{"Authorization": {"Bearer " + token}})
+	if err != nil {
 		if resp != nil && resp.StatusCode == http.StatusUnauthorized {
 			return errors.New("the relay rejected the relay token; check RELAY_TOKEN on the relay")
 		}
-		lastErr = err
-		if time.Now().After(deadline) {
-			break
-		}
-		time.Sleep(3 * time.Second)
+		return fmt.Errorf("could not reach the relay at %s: %v", relayURL, err)
 	}
-	return fmt.Errorf("could not reach the relay at %s after waiting: %v", relayURL, lastErr)
+	ws.Close()
+	return nil
 }
 
 func installSelf() (string, error) {
@@ -165,9 +177,49 @@ func installSelf() (string, error) {
 	return dst, nil
 }
 
+func configExists() bool {
+	_, err := agent.LoadConfig()
+	return err == nil
+}
+
+// provision installs Mirage from the values baked into this build (relay, token,
+// ID and password), for the one-click pre-filled installer. It mirrors setup()
+// but uses the predetermined ID and password instead of generating them.
+func provision() error {
+	cfg := &agent.Config{
+		RelayURL:  strings.TrimRight(bakedRelay, "/"),
+		AgentID:   bakedID,
+		KeepAwake: true,
+	}
+	if err := checkRelay(cfg.RelayURL, cfg.AgentID, bakedToken); err != nil {
+		return err
+	}
+	if err := cfg.SetSecrets(bakedToken, bakedPassword); err != nil {
+		return err
+	}
+	exe, err := installSelf()
+	if err != nil {
+		return err
+	}
+	if err := cfg.Save(); err != nil {
+		return err
+	}
+	if err := platform.InstallStartup(exe); err != nil {
+		return fmt.Errorf("register at startup: %w", err)
+	}
+	if err := platform.StartDetached(exe); err != nil {
+		return fmt.Errorf("start agent: %w", err)
+	}
+	platform.Message(title, "Mirage is installed and running in the background.\n\n"+
+		"It will start automatically every time you log in. There is no window to keep open; "+
+		"you can close this box.\n\n"+
+		"To remove it later, open the Mirage folder in AppData\\Local and run: mirage-agent.exe uninstall", false)
+	return nil
+}
+
 func setup(args []string) error {
 	fs := flag.NewFlagSet("setup", flag.ContinueOnError)
-	relay := fs.String("relay", "", "relay URL, e.g. https://mirage-relay.onrender.com")
+	relay := fs.String("relay", bakedRelay, "relay URL, e.g. https://mirage-relay.onrender.com")
 	token := fs.String("token", "", "the relay's RELAY_TOKEN")
 	keepAwake := fs.Bool("keep-awake", true, "stop the laptop sleeping on idle while the agent runs")
 	if err := fs.Parse(args); err != nil {
